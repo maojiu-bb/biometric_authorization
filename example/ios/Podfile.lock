@@ -1,5 +1,5 @@
 PODS:
-  - biometric_authorization (0.0.1):
+  - biometric_authorization (1.2.1):
     - Flutter
   - Flutter (1.0.0)
   - integration_test (0.0.1):
@@ -19,8 +19,8 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/integration_test/ios"
 
 SPEC CHECKSUMS:
-  biometric_authorization: 1a62790dbfcb0f1c7660321f7e9c8ca22a2602dc
-  Flutter: e0871f40cf51350855a761d2e70bf5af5b9b5de7
+  biometric_authorization: 71b13a87a792a936d8317d5eaafb9440c0332159
+  Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
   integration_test: 4a889634ef21a45d28d50d622cf412dc6d9f586e
 
 PODFILE CHECKSUM: 251cb053df7158f337c0712f2ab29f4e0fa474ce

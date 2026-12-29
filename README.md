@@ -45,22 +45,17 @@ A Flutter plugin that provides easy-to-use biometric authentication for Android,
 
 ## Installation
 
-Add this to your package's `pubspec.yaml` file:
+To use the Android build changes in version 1.2.1 directly from GitHub, add the following dependency and run `flutter pub get`.
 
 ```yaml
 dependencies:
-  biometric_authorization: ^1.2.0
+  biometric_authorization:
+    git:
+      url: https://github.com/maojiu-bb/biometric_authorization.git
+      ref: main
 ```
 
-Then run:
-
-```bash
-flutter pub get
-```
-
-To test the unreleased Android build changes in a local checkout, use
-`biometric_authorization: {path: ../biometric_authorization}` under
-`dependencies` and adjust the path to your checkout.
+For the latest published version, run `flutter pub add biometric_authorization`.
 
 ### Android Setup
 

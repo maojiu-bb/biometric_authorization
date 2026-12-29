@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.1
 
 - Support AGP 9 built-in Kotlin without applying the legacy Android Kotlin plugin.
 - Match the Compose compiler to the host Kotlin version and keep a fallback for older Flutter apps on AGP 8, including Kotlin 1.9.22–1.9.25.

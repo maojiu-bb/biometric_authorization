@@ -1,5 +1,5 @@
 group = "com.maojiu.biometric_authorization"
-version = "1.0-SNAPSHOT"
+version = "1.2.1"
 
 buildscript {
     repositories {

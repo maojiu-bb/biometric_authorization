@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'biometric_authorization'
-  s.version          = '0.0.1'
+  s.version          = '1.2.1'
   s.summary          = 'A Flutter plugin for biometric authentication on macOS with Touch ID support.'
   s.description      = <<-DESC
 A Flutter plugin that provides biometric authentication functionality for macOS applications.
