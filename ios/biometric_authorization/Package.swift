@@ -1,29 +1,25 @@
-// swift-tools-version:5.3
+// swift-tools-version: 5.9
 import PackageDescription
 
 let package = Package(
-    name: "BiometricAuthorizationPlugin", // Package name, usually related to the plugin name
-    platforms: [
-        .iOS(.v11) // Specify the minimum supported iOS version
-    ],
+    name: "biometric_authorization",
+    platforms: [.iOS("13.0")],
     products: [
-        // Defines the library product that can be used by other packages or apps
-        .library(
-            name: "BiometricAuthorizationPlugin",
-            targets: ["BiometricAuthorizationPlugin"]) // The target the library product depends on
+        .library(name: "biometric-authorization", targets: ["biometric_authorization"])
     ],
     dependencies: [
-
+        // Flutter generates this sibling package in the host app.
+        .package(name: "FlutterFramework", path: "../FlutterFramework")
     ],
     targets: [
-        // Defines the main target containing the plugin's Swift code
         .target(
-            name: "BiometricAuthorizationPlugin",
+            name: "biometric_authorization",
             dependencies: [
-
+                .product(name: "FlutterFramework", package: "FlutterFramework")
             ],
-            path: ".",
-            sources: ["Classes"] 
+            resources: [
+                .process("PrivacyInfo.xcprivacy")
+            ]
         )
     ]
 )

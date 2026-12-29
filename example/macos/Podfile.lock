@@ -1,5 +1,5 @@
 PODS:
-  - biometric_authorization (1.2.1):
+  - biometric_authorization (1.3.0):
     - FlutterMacOS
   - FlutterMacOS (1.0.0)
 
@@ -14,9 +14,9 @@ EXTERNAL SOURCES:
     :path: Flutter/ephemeral
 
 SPEC CHECKSUMS:
-  biometric_authorization: 8dcf4a6860ce9410d941d1d85dc6e7611b5a3932
+  biometric_authorization: b70c0f243220025e0b78b5db6c0309a182a1dd9f
   FlutterMacOS: d0db08ddef1a9af05a5ec4b724367152bb0500b1
 
-PODFILE CHECKSUM: 346bfb2deb41d4a6ebd6f6799f92188bde2d246f
+PODFILE CHECKSUM: 2afdda1b4553b7cbd78ced31ecfd220225df55e5
 
 COCOAPODS: 1.16.2

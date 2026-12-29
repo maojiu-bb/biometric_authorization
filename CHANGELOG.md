@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+
+- Add Swift Package Manager support for iOS and macOS. Both package managers use the same Swift sources and include the privacy manifest.
+- Require Flutter 3.41 or newer and Dart 3.11 or newer for the Flutter-generated framework dependency. The plugin targets iOS 13+ and macOS 10.15+.
+- Keep the existing Dart API and CocoaPods support. Apps on older Flutter SDKs can continue using 1.2.1.
+
 ## 1.2.1
 
 - Support AGP 9 built-in Kotlin without applying the legacy Android Kotlin plugin.

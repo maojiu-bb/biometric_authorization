@@ -1,24 +1,40 @@
-// This is a basic Flutter integration test.
-//
-// Since integration tests run in a full Flutter application, they can interact
-// with the host side of a plugin implementation, unlike Dart unit tests.
-//
-// For more information about Flutter integration tests, please see
-// https://flutter.dev/to/integration-testing
-
-import 'package:flutter_test/flutter_test.dart';
-import 'package:integration_test/integration_test.dart';
+import 'dart:io';
 
 import 'package:biometric_authorization/biometric_authorization.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('getPlatformVersion test', (WidgetTester tester) async {
-    final BiometricAuthorization plugin = BiometricAuthorization();
-    final String? version = await plugin.getPlatformVersion();
-    // The version string depends on the host platform running the test, so
-    // just assert that some non-empty string is returned.
-    expect(version?.isNotEmpty, true);
-  });
+  const platforms = {'ios': 'iOS', 'macos': 'macOS', 'android': 'Android'};
+  final platform = kIsWeb ? null : platforms[Platform.operatingSystem];
+  final plugin = BiometricAuthorization();
+  const channel = MethodChannel('biometric_authorization');
+  const timeout = Duration(seconds: 10);
+
+  group('Native biometric plugin', () {
+    testWidgets('registers the expected host implementation', (tester) async {
+      final version = await plugin.getPlatformVersion().timeout(timeout);
+      expect(version, matches('^$platform .+'));
+    });
+
+    testWidgets('stopAuth is idempotent while idle', (tester) async {
+      // Check the native response before the Dart wrapper can map null to false.
+      final stopped = await channel
+          .invokeMethod<bool>('stopAuth')
+          .timeout(timeout);
+      expect(stopped, isFalse);
+      expect(await plugin.stopAuth().timeout(timeout), isFalse);
+    });
+
+    testWidgets('rejects an unknown method', (tester) async {
+      await expectLater(
+        channel.invokeMethod<void>('unknownMethod').timeout(timeout),
+        throwsA(isA<MissingPluginException>()),
+      );
+    });
+  }, skip: platform == null);
 }

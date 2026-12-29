@@ -41,27 +41,65 @@ A Flutter plugin that provides easy-to-use biometric authentication for Android,
 |            Android            |        iOS        |    macOS     |
 | :---------------------------: | :---------------: | :----------: |
 | Fingerprint, Face recognition | Face ID, Touch ID |   Touch ID   |
-|            API 21+            |     iOS 11.0+     | macOS 10.15+ |
+|            API 24+ (example)  |     iOS 13.0+     | macOS 10.15+ |
 
 ## Installation
 
-To use the Android build changes in version 1.2.1 directly from GitHub, add the following dependency and run `flutter pub get`.
+For version 1.3.0, use Flutter 3.41 or later with Dart 3.11 or later.
+Run `flutter pub add biometric_authorization` or add this dependency and run `flutter pub get`.
 
 ```yaml
 dependencies:
-  biometric_authorization:
-    git:
-      url: https://github.com/maojiu-bb/biometric_authorization.git
-      ref: main
+  biometric_authorization: ^1.3.0
 ```
 
-For the latest published version, run `flutter pub add biometric_authorization`.
+Projects using an older Flutter SDK can stay on 1.2.1 with CocoaPods.
+
+### Swift Package Manager on iOS and macOS
+
+Flutter resolves the native plugin when you build the host application.
+Both platforms expose the Swift module `biometric_authorization` and the
+library product `biometric-authorization`. The Flutter tool generates the
+local `FlutterFramework` dependency. Adding this repository directly to
+Xcode as a standalone Swift package skips that step.
+
+For a project that needs to opt in, merge these settings into the **app's**
+existing `flutter` section in `pubspec.yaml`.
+
+```yaml
+flutter:
+  config:
+    enable-swift-package-manager: true
+```
+
+Run the following commands from the app directory on a Mac with Xcode 15
+or newer. Choose the build for the platform you target.
+
+```sh
+flutter pub get
+flutter build ios --simulator --debug
+flutter build macos --debug
+```
+
+Open the Runner workspace and check that `FlutterGeneratedPluginSwiftPackage`
+depends on `biometric-authorization`. Flutter may still install pods for other
+dependencies. To keep this plugin on CocoaPods, set
+`enable-swift-package-manager: false` in the app, then run `flutter clean`,
+`flutter pub get` and rebuild. Both integrations include the same Swift sources
+and `PrivacyInfo.xcprivacy`. See the
+[Flutter app migration guide](https://docs.flutter.dev/packages-and-plugins/swift-package-manager/for-app-developers)
+for manual project migration and rollback.
+
+The plugin declares iOS 13 and macOS 10.15 as minimum deployment targets.
+The selected Xcode and Flutter SDKs can require newer versions. The example
+targets iOS 15 and macOS 12 for Xcode 27 compatibility.
 
 ### Android Setup
 
 The custom authentication UI uses Jetpack Compose. Use JDK 17 to run Gradle
-and install Android SDK Platform 35. The plugin uses the host Kotlin version
-for the Compose compiler.
+and install Android SDK Platform 35 for the plugin. The sample app uses
+Flutter's Android defaults (compile SDK 36 and min SDK 24 on Flutter 3.41.6).
+The plugin uses the host Kotlin version for the Compose compiler.
 
 - **AGP 8** — declare Kotlin 2.0 or later in your Android project as in
   [the example](example/android/settings.gradle.kts). Older Flutter projects
@@ -97,27 +135,35 @@ Add the following to your `Info.plist` file:
 
 ### macOS Setup
 
-1. **Minimum Version**: Ensure your macOS deployment target is at least **macOS 10.15** (Catalina) in your `macos/Runner.xcodeproj` project settings.
+Use a Mac with Touch ID or a compatible Magic Keyboard with Touch ID.
+The plugin uses LocalAuthentication and requires no extra Touch ID entitlement.
+Use the existing entitlements for your app.
 
-2. **Entitlements**: No special entitlements are required for Touch ID authentication. The LocalAuthentication framework handles permissions automatically. Your existing entitlements files should work as-is:
+### Verify plugin registration
 
-   ```xml
-   <!-- macos/Runner/DebugProfile.entitlements -->
-   <?xml version="1.0" encoding="UTF-8"?>
-   <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-   <plist version="1.0">
-   <dict>
-       <key>com.apple.security.app-sandbox</key>
-       <true/>
-       <key>com.apple.security.cs.allow-jit</key>
-       <true/>
-       <key>com.apple.security.network.server</key>
-       <true/>
-   </dict>
-   </plist>
-   ```
+Run these tests from the checked-out plugin's `example` directory.
+For iOS, replace `SIMULATOR_ID` with an ID from `flutter devices`.
 
-3. **Hardware Requirements**: Touch ID functionality requires a Mac with Touch ID sensor (MacBook Pro with Touch Bar, MacBook Air 2018+, iMac Pro, Mac Studio, etc.).
+```sh
+flutter pub get
+flutter test integration_test/plugin_integration_test.dart -d macos
+flutter test integration_test/plugin_integration_test.dart -d SIMULATOR_ID
+```
+
+On Apple silicon with Flutter 3.41.6 and Xcode 27, a generic simulator
+build may fail in `lipo -verify_arch` when Flutter passes both architectures.
+For local testing, use a simulator-specific xcconfig for a single command.
+Keep the plugin's supported architectures unchanged.
+
+```sh
+mkdir -p build
+printf 'ARCHS = arm64\nONLY_ACTIVE_ARCH = YES\n' > build/simulator.xcconfig
+XCODE_XCCONFIG_FILE="$PWD/build/simulator.xcconfig" flutter build ios --simulator --debug
+```
+
+The tests check the native platform version, idle cancellation, and dispatch
+of an unknown method. They do not start authentication. Use a device with
+enrolled biometrics to check the actual system prompt and cancellation.
 
 ## Usage
 
@@ -169,8 +215,17 @@ try {
 
 #### Using Custom UI
 
+On Apple platforms, choose an available type to display the corresponding
+custom prompt. If the list is empty or returns `none`, use the system prompt.
+
 ```dart
+final availableTypes = await biometricAuth.getAvailableBiometricTypes();
+final type = availableTypes.firstWhere(
+  (type) => type == BiometricType.face || type == BiometricType.fingerprint,
+  orElse: () => BiometricType.none,
+);
 bool authenticated = await biometricAuth.authenticate(
+  biometricType: type,
   reason: 'Please authenticate to access your account',
   title: 'Biometric Authentication',
   confirmText: 'Verify',
@@ -185,7 +240,8 @@ bool authenticated = await biometricAuth.authenticate(
   reason: 'Please authenticate to access your account',
   title: 'Biometric Authentication',
   confirmText: 'Verify',
-  useDialog: true,
+  useCustomUI: true,
+  useDialogUI: true,
 );
 ```
 
@@ -193,15 +249,7 @@ bool authenticated = await biometricAuth.authenticate(
 
 The `authenticate` method has some parameters that behave differently depending on the platform:
 
-- **biometricType**: This parameter is **required on iOS and macOS** to specify which biometric method to use (face or fingerprint). On Android, it's optional as Android will automatically use available methods.
-
-  ```dart
-  // Example for iOS/macOS - must specify biometricType
-  await biometricAuth.authenticate(
-    biometricType: BiometricType.fingerprint, // Use Touch ID on macOS
-    reason: 'Authenticate to continue',
-  );
-  ```
+- On iOS and macOS, `biometricType` selects the custom prompt when `useCustomUI` is enabled. System authentication uses the default `BiometricType.none`. Android automatically uses the available methods.
 
 - **cancelText**: This parameter is only effective on **Android**. It specifies the text for the cancel button in the authentication dialog. On iOS and macOS, this parameter is ignored.
 
@@ -251,7 +299,7 @@ Enum representing different biometric authentication types:
 - Native support for Face ID and Touch ID
 - Seamless integration with Apple's security framework
 - Proper handling of authentication cancelation and errors
-- The `biometricType` parameter is required to specify which biometric method to use
+- For custom UI, select `BiometricType.face` or `BiometricType.fingerprint` as appropriate
 - Custom UI with SwiftUI integration for iOS 13+
 
 ### macOS
@@ -261,7 +309,7 @@ Enum representing different biometric authentication types:
 - Automatic adaptation to system light/dark mode
 - Floating window authentication UI with proper focus management
 - Backward compatibility with macOS 10.15+ (with appropriate fallbacks for UI elements)
-- The `biometricType` parameter is required (use `BiometricType.fingerprint` for Touch ID)
+- Use `BiometricType.fingerprint` for the custom Touch ID prompt
 - Hardware dependency: Requires Mac with Touch ID sensor
 
 #### macOS Custom UI Features
@@ -273,7 +321,7 @@ Enum representing different biometric authentication types:
 
 ## Example
 
-A full example app is available in the [example](https://github.com/your-username/biometric_authorization/tree/main/example) directory.
+A full example app is available in the [example](example/) directory.
 
 ## Contributing
 

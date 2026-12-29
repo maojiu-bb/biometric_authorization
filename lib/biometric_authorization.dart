@@ -28,7 +28,7 @@ class BiometricAuthorization {
   ///
   /// Parameters:
   /// - [biometricType]: Specifies the type of biometric authentication to use.
-  ///   Required on iOS, optional on Android (Android will automatically use available methods).
+  ///   For Apple custom prompts, pass the available face or fingerprint type.
   ///   Defaults to [BiometricType.none].
   /// - [reason]: The reason for requesting authentication, displayed to the user.
   ///   Defaults to "Authenticate".
