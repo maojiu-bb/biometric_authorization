@@ -49,7 +49,7 @@ Add this to your package's `pubspec.yaml` file:
 
 ```yaml
 dependencies:
-  biometric_authorization: ^1.1.1
+  biometric_authorization: ^1.2.0
 ```
 
 Then run:
@@ -58,7 +58,22 @@ Then run:
 flutter pub get
 ```
 
+To test the unreleased Android build changes in a local checkout, use
+`biometric_authorization: {path: ../biometric_authorization}` under
+`dependencies` and adjust the path to your checkout.
+
 ### Android Setup
+
+The custom authentication UI uses Jetpack Compose. Use JDK 17 to run Gradle
+and install Android SDK Platform 35. The plugin uses the host Kotlin version
+for the Compose compiler.
+
+- **AGP 8** — declare Kotlin 2.0 or later in your Android project as in
+  [the example](example/android/settings.gradle.kts). Older Flutter projects
+  using Kotlin 1.9.22 through 1.9.25 use a matching Compose compiler 1.5.x.
+- **AGP 9** — for built-in Kotlin, use Flutter 3.47 or later and migrate all
+  Android plugins in the app. This plugin uses the Kotlin support provided by
+  AGP. See [Flutter’s migration guide](https://docs.flutter.dev/release/breaking-changes/migrate-to-built-in-kotlin).
 
 1. Add the following permission to your `AndroidManifest.xml` file:
 
@@ -215,6 +230,7 @@ Main class providing biometric authentication functionality.
 - `Future<bool> isBiometricEnrolled()` - Checks if biometric credentials are enrolled on the device.
 - `Future<List<BiometricType>> getAvailableBiometricTypes()` - Gets available biometric types on the device.
 - `Future<bool> authenticate({...})` - Authenticates the user with biometrics.
+- `Future<bool> stopAuth()` - Requests cancellation of the active prompt. For example, call `await biometricAuth.stopAuth()` when leaving a sign-in flow.
 
 ### BiometricType
 
